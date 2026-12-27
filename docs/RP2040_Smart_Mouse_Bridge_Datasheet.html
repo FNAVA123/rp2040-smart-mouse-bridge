@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RP2040 Smart Mouse Bridge — Hardware Datasheet (Rev 1.0)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --blue: #1d63b8;
+    --teal: #0f766e;
+    --slate: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --bg-soft: #f8fafc;
+    --warn-bg: #fffbeb;
+    --warn-border: #d97706;
+    --ok-bg: #ecfdf5;
+    --ok-text: #065f46;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+    background: #eef2f6;
+    margin: 0;
+    padding: 28px 16px;
+    line-height: 1.55;
+    font-size: 13.5px;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, #173f66 60%, var(--blue) 100%);
+    color: #fff;
+    padding: 32px 40px 26px;
+    border-bottom: 4px solid #38bdf8;
+  }
+  .doc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #bae6fd;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    color: #e2e8f0;
+    font-size: 14.5px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .badge.pass { background: rgba(16, 185, 129, 0.25); border-color: #34d399; color: #d1fae5; }
+  main { padding: 30px 40px 40px; }
+  h2 {
+    font-size: 16px;
+    color: var(--navy);
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 5px;
+    margin: 28px 0 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  h2:first-child { margin-top: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 13.5px; color: var(--blue); }
+  .callout {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .callout strong { color: #92400e; }
+  figure {
+    margin: 0;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    text-align: center;
+  }
+  figure img { width: 100%; display: block; object-fit: contain; }
+  figcaption {
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: var(--slate);
+    border-top: 1px solid var(--border);
+    background: #fff;
+    font-weight: 500;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 12.2px;
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+  }
+  td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+  }
+  .pill-basic {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    border: 1px solid #a7f3d0;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-ext {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  a { color: var(--blue); text-decoration: none; font-weight: 500; }
+  a:hover { text-decoration: underline; }
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 40px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    background: #f8fafc;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; border-radius: 0; }
+    figure, table, .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="doc-meta">
+      <span>Hardware Engineering Datasheet · Smart Mouse AI Lab</span>
+      <span>REV 1.0 · 2026-12-24 · KICAD 10.0.9</span>
+    </div>
+    <h1>RP2040 Smart Mouse Bridge</h1>
+    <p class="subtitle">Puente Inteligente USB-C Dual basado en Raspberry Pi RP2040 — PCB de 2 Capas Optimizada para JLCPCB</p>
+    <div class="badges">
+      <span class="badge pass">ERC: 0 Violaciones</span>
+      <span class="badge pass">DRC: 0 Errores · 0 Sin Conectar</span>
+      <span class="badge pass">Paridad Esquemático-PCB: 100%</span>
+      <span class="badge">JLCPCB 2 Capas · 58 × 32 mm</span>
+      <span class="badge">SMT 1 Cara · 95% Basic Parts</span>
+      <span class="badge">Pares Diferenciales 90 Ω Pre-enrutados</span>
+    </div>
+  </header>
+
+  <main>
+    <h2>1. Resumen Ejecutivo y Arquitectura</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Propósito del Hardware</h3>
+        <p style="margin:0;">Interfaz inline inteligente entre un <strong>Mouse USB</strong> y una <strong>PC</strong>. El RP2040 captura reportes HID en el puerto downstream (<code>J2</code> vía <code>Pico-PIO-USB Host</code>), aplica procesamiento/asistencia en tiempo real a <code>12 MHz</code> cristal-locked y reenvía reportes HID a la PC por el controlador USB 1.1 nativo (<code>J1</code>).</p>
+      </div>
+      <div class="card">
+        <h3>Puntos Clave de Diseño</h3>
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Cristal recomendado por datasheet:</strong> Abracon <code>ABM8-272-T3</code> (12 MHz, 10 pF) + <code>1 kΩ</code> serie + <code>15 pF</code>.</li>
+          <li><strong>Protección en ambos buses:</strong> Doble <code>USBLC6-2SC6</code> (3.5 pF) + PTC <code>500 mA</code> en entrada.</li>
+          <li><strong>Indicadores:</strong> LED Verde <code>PWR</code> (+3V3) y LED Azul <code>CONN</code> (<code>GPIO25</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Nota Técnica Crítica — Puerto J2 ("Solo Datos"):</strong> Siguiendo estrictamente la especificación del diseño, el puerto <code>J2</code> (Mouse) tiene <code>VBUS</code>, <code>CC1/CC2</code> y <code>SBU1/SBU2</code> aislados (NC), cableando únicamente <code>D+</code>, <code>D-</code> y <code>GND</code> de referencia con protección ESD clampeada a <code>+3V3</code> interno. Esto es ideal para dispositivos con alimentación propia; si se conectará un mouse cableado alimentado por bus (<em>bus-powered</em>), se recomienda añadir un puente de <code>5 V</code> protegido hacia <code>J2.VBUS</code> en la siguiente revisión.
+    </div>
+
+    <h2>2. Vistas 3D y Verificación del Enrutado</h2>
+    <div class="grid-3" style="margin-bottom:14px;">
+      <figure>
+        <img src="renders/pcb_3d_iso.png" alt="PCB 3D Isométrica">
+        <figcaption>Vista 3D Isométrica — JLCPCB 2 Capas (58 × 32 mm)</figcaption>
+      </figure>
+      <figure>
+        <img src="renders/pcb_3d_top.png" alt="PCB 3D Superior">
+        <figcaption>Cara Superior (F.Cu) — Ensamble SMT 1 Sola Cara</figcaption>
+      </figure>
+      <figure>
+        <img src="renders/pcb_3d_bottom.png" alt="PCB 3D Inferior">
+        <figcaption>Cara Inferior (B.Cu) — Plano GND Sólido Ininterrumpido</figcaption>
+      </figure>
+    </div>
+    <div class="grid-2">
+      <figure>
+        <img src="renders/rp2040_smart_mouse_bridge_sch.pdf.png" alt="Esquemático Completo">
+        <figcaption>Fase 2: Esquemático Completo (0 Violaciones ERC en KiCad 10)</figcaption>
+      </figure>
+      <figure>
+        <img src="renders/stage3a_diffpairs.pdf.png" alt="Pares Diferenciales Pre-enrutados">
+        <figcaption>Fase 3A: Pares Diferenciales 90 Ω y Cristal Bloqueados Pre-Autorouter</figcaption>
+      </figure>
+    </div>
+
+    <h2>3. Especificaciones Eléctricas y Reglas JLCPCB</h2>
+    <div class="grid-2">
+      <table>
+        <thead><tr><th>Parámetro Eléctrico</th><th>Valor</th><th>Notas</th></tr></thead>
+        <tbody>
+          <tr><td>Entrada <code>J1 VBUS</code></td><td><code>5.0 V</code> (4.5–5.5 V)</td><td>USB-C UFP (<code>CC1/CC2 = 5.1 kΩ</code>)</td></tr>
+          <tr><td>Protección Sobrecorriente</td><td><code>500 mA</code> Hold</td><td>Fusible PTC Rearmable 0805 (<code>F1</code>)</td></tr>
+          <tr><td>Regulación Lógica</td><td><code>3.3 V / 600 mA</code></td><td>LDO <code>AP2112K-3.3</code> (<code>U4</code>)</td></tr>
+          <tr><td>Core MCU</td><td><code>1.1 V</code> Interno</td><td><code>VREG_VOUT</code> → <code>DVDD</code> (<code>C6=1µF</code>)</td></tr>
+          <tr><td>Protección ESD</td><td><code>±15 kV</code> (IEC)</td><td>Doble <code>USBLC6-2SC6</code> en <code>J1</code> y <code>J2</code></td></tr>
+          <tr><td>Memoria Flash</td><td><code>16 Mbit (2 MB)</code></td><td><code>W25Q16JVSS</code> QSPI SOIC-8</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Regla DRC / Costo JLCPCB</th><th>Valor Aplicado</th><th>Límite Estándar</th></tr></thead>
+        <tbody>
+          <tr><td>Capas / Sustrato</td><td>2 Capas FR-4 1.6 mm</td><td>Nivel base ($2)</td></tr>
+          <tr><td>Ancho / Espaciado Mín.</td><td><code>0.15 mm / 0.15 mm</code></td><td><code>0.127 mm</code> (5 mil)</td></tr>
+          <tr><td>Vías Estándar Gratis</td><td><code>0.60 mm / 0.30 mm</code></td><td><code>≥ 0.30 mm</code> drill</td></tr>
+          <tr><td>Par Diferencial <code>USB_DIFF_90</code></td><td><code>0.25 mm / 0.15 mm</code></td><td>Bloqueado pre-autoroute</td></tr>
+          <tr><td>Ensamble PCBA</td><td>Top-Only (41 pcs)</td><td>0 componentes en <code>B.Cu</code></td></tr>
+          <tr><td>JLCPCB Basic Parts</td><td><strong>39 / 41 (95.1%)</strong></td><td>Solo 2 Extended Parts</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Lista de Materiales (BOM) y Datasheets Oficiales</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Ref</th><th>Cant.</th><th>Componente / Valor</th><th>Encapsulado</th><th>LCSC</th><th>Clase</th><th>Datasheet Oficial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>U1</code></td><td>1</td><td><strong>RP2040</strong></td><td>QFN-56 7×7mm</td><td><code>C2040</code></td><td><span class="pill-ext">Extended</span></td><td><a href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf" target="_blank">RP2040 Datasheet (PDF)</a></td></tr>
+        <tr><td><code>U2, U3</code></td><td>2</td><td><strong>USBLC6-2SC6</strong> (ESD USB 2.0)</td><td>SOT-23-6</td><td><code>C7519</code></td><td><span class="pill-basic">Basic</span></td><td><a href="https://www.st.com/resource/en/datasheet/usblc6-2sc6.pdf" target="_blank">ST USBLC6-2SC6 (PDF)</a></td></tr>
+        <tr><td><code>U4</code></td><td>1</td><td><strong>AP2112K-3.3</strong> (LDO 3.3V 600mA)</td><td>SOT-23-5</td><td><code>C51118</code></td><td><span class="pill-basic">Basic</span></td><td><a href="https://www.diodes.com/assets/Datasheets/AP2112.pdf" target="_blank">Diodes AP2112 (PDF)</a></td></tr>
+        <tr><td><code>U5</code></td><td>1</td><td><strong>W25Q16JVSS</strong> (16Mbit QSPI)</td><td>SOIC-8</td><td><code>C179173</code></td><td><span class="pill-basic">Basic</span></td><td><a href="https://www.winbond.com/resource-files/w25q16jv%20revg%2003272018%20plus.pdf" target="_blank">Winbond W25Q16JV (PDF)</a></td></tr>
+        <tr><td><code>Y1</code></td><td>1</td><td><strong>ABM8-272-T3</strong> (12 MHz, 10 pF)</td><td>SMD 3225 4P</td><td><code>C2847353</code></td><td><span class="pill-ext">Extended</span></td><td><a href="https://abracon.com/datasheets/ABM8.pdf" target="_blank">Abracon ABM8 (PDF)</a></td></tr>
+        <tr><td><code>J1, J2</code></td><td>2</td><td><strong>HRO TYPE-C-31-M-12</strong></td><td>USB-C 16P</td><td><code>C165948</code></td><td><span class="pill-basic">Basic</span></td><td><a href="https://www.lcsc.com/datasheet/lcsc_datasheet_2103041935_HRO-istik-TYPE-C-31-M-12_C2765039.pdf" target="_blank">HRO TYPE-C-31-M-12 (PDF)</a></td></tr>
+        <tr><td><code>F1</code></td><td>1</td><td>PTC Polyfuse 500 mA</td><td>0805</td><td><code>C369159</code></td><td><span class="pill-basic">Basic</span></td><td><a href="https://datasheet.lcsc.com/lcsc/1811151452_TECHFUSE-nSMD050-24V_C369159.pdf" target="_blank">TECHFUSE nSMD050 (PDF)</a></td></tr>
+        <tr><td><code>D1, D2</code></td><td>2</td><td>LED Verde (<code>PWR</code>) / Azul (<code>CONN</code>)</td><td>0603</td><td><code>C72043 / C72041</code></td><td><span class="pill-basic">Basic</span></td><td>Estándar 0603 SMD LED</td></tr>
+        <tr><td><code>SW1, SW2</code></td><td>2</td><td>Pulsador SMD (<code>BOOTSEL</code>, <code>RESET</code>)</td><td>TL3342</td><td><code>C318884</code></td><td><span class="pill-basic">Basic</span></td><td><a href="https://datasheet.lcsc.com/lcsc/1811151531_Korean-Hroparts-Elec-K2-1187SQ-C4SW-06_C318884.pdf" target="_blank">K2-1187SQ (PDF)</a></td></tr>
+        <tr><td><code>R1..R14</code></td><td>14</td><td>5.1k (×2), 27Ω (×4), 15k (×2), 1k (×4), 10k (×2)</td><td>0603 1%</td><td>Basic Pack</td><td><span class="pill-basic">Basic</span></td><td>Resistencias SMD 0603 1%</td></tr>
+        <tr><td><code>C1..C14</code></td><td>14</td><td>15pF C0G (×2), 10µF (×2), 1µF (×2), 100nF (×8)</td><td>0603</td><td>Basic Pack</td><td><span class="pill-basic">Basic</span></td><td>Capacitores MLCC 0603</td></tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    <span>RP2040 Smart Mouse Bridge · Rev 1.0</span>
+    <span>Verificado con KiCad 10.0.9 (`ERC = 0`, `DRC = 0 errores`, `Unconnected = 0`)</span>
+  </footer>
+</div>
+</body>
+</html>

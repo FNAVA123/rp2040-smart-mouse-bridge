@@ -1,0 +1,17 @@
+(version 1)
+
+# JLCPCB 4-Layer Standard Manufacturing Rules (JLC04161H-7628, 1.6mm FR-4, 1oz/0.5oz, ENIG/HASL)
+(rule "JLCPCB_4L_Min_Track_Width"
+    (constraint track_width (min 0.127mm))
+)
+(rule "JLCPCB_4L_Min_Clearance"
+    (constraint clearance (min 0.127mm))
+)
+(rule "JLCPCB_4L_Min_Via_Free_Tier"
+    (constraint via_diameter (min 0.50mm))
+    (constraint via_hole (min 0.30mm))
+    (constraint annular_width (min 0.10mm))
+)
+(rule "JLCPCB_4L_Edge_Clearance"
+    (constraint edge_clearance (min 0.30mm))
+)
